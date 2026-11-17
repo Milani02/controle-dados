@@ -45,6 +45,8 @@ export default function AbaAgenda() {
 
   // Status que representam uma resposta definitiva do professor (aprovado/reprovado)
   const STATUS_COM_RESPOSTA = ['Aprovado', 'Não autorizado', 'Sim', 'Não'];
+  // Status que indicam professor reprovado (2026 usa Sim/Não, 2027 usa Aprovado/Não autorizado)
+  const STATUS_REPROVADO = ['Não autorizado', 'Não'];
 
   // Lógica principal de atualização e duplicação automática para 2027
   const atualizarStatus = async (id, novoStatus) => {
@@ -179,16 +181,18 @@ export default function AbaAgenda() {
   const registrosFiltrados = registros.filter(r => {
     const matchBusca = r.professor.toLowerCase().includes(busca.toLowerCase()) || (r.tema && r.tema.toLowerCase().includes(busca.toLowerCase()));
     const matchData = filtroData === 'Todas' || r.data === filtroData;
-    const matchTipo = abaAtiva === 'Todas' || r.tipo_evento === abaAtiva;
+    const matchTipo = abaAtiva === 'Todas'
+      || (abaAtiva === 'Reprovados' ? STATUS_REPROVADO.includes(r.status) : r.tipo_evento === abaAtiva);
     const matchTema = filtroTema === 'Todos' || (r.tema && r.tema.trim().toUpperCase() === filtroTema);
     const matchAno = r.data && r.data.startsWith(anoAtivo);
     return matchBusca && matchData && matchTipo && matchTema && matchAno;
   }).sort((a, b) => {
-    if (abaAtiva !== 'Todas') return 0;
+    if (abaAtiva !== 'Todas' && abaAtiva !== 'Reprovados') return 0;
     return a.professor.localeCompare(b.professor, 'pt-BR', { sensitivity: 'base' });
   });
 
   const registrosDoAno = registros.filter(r => r.data && r.data.startsWith(anoAtivo));
+  const totalReprovados = registrosDoAno.filter(r => STATUS_REPROVADO.includes(r.status)).length;
   const diasDisponiveis = [...new Set(registrosDoAno.map(r => r.data))].filter(Boolean).sort();
   const temasDisponiveis = [...new Set(registrosDoAno.filter(r => r.tema).map(r => r.tema.trim().toUpperCase()))].sort();
 
@@ -212,7 +216,7 @@ export default function AbaAgenda() {
       </head>
       <body>
         <h1>Grade de Programação CIOSP - ${anoAtivo}</h1>
-        <p class="subtitle">Eventos: ${abaAtiva} | Tema: ${filtroTema} | Data: ${filtroData}</p>
+        <p class="subtitle">Eventos: ${abaAtiva === 'Reprovados' ? 'Professores Reprovados' : abaAtiva} | Tema: ${filtroTema} | Data: ${filtroData}</p>
         
         <table>
           <thead>
@@ -299,6 +303,10 @@ export default function AbaAgenda() {
           {['Todas', 'Palestra', 'Hands-On', 'Demonstração'].map(aba => (
             <button key={aba} onClick={() => setAbaAtiva(aba)} className={`px-4 md:px-6 py-2.5 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap flex-shrink-0 ${abaAtiva === aba ? 'bg-emerald-600 text-black shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}>{aba === 'Todas' ? 'Visão Geral' : aba}</button>
           ))}
+          <button onClick={() => setAbaAtiva('Reprovados')} className={`px-4 md:px-6 py-2.5 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap flex-shrink-0 flex items-center gap-2 ${abaAtiva === 'Reprovados' ? 'bg-red-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]' : 'bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300'}`}>
+            Reprovados {anoAtivo}
+            <span className={`px-1.5 py-0.5 rounded-md text-[9px] ${abaAtiva === 'Reprovados' ? 'bg-white/20' : 'bg-red-100 dark:bg-red-500/20'}`}>{totalReprovados}</span>
+          </button>
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 mb-8 bg-white dark:bg-[#0a0a0a] p-4 rounded-2xl border border-gray-200 dark:border-white/5 shadow-sm">
@@ -391,7 +399,7 @@ export default function AbaAgenda() {
                         <button onClick={() => abrirModalExclusao(registro.id)} className="text-gray-600 dark:text-gray-400 hover:text-red-500 p-2"><Trash2 className="w-4 h-4" /></button>
                       </td>
                     </motion.tr>
-                  )) : <tr><td colSpan="7" className="p-8 text-center text-gray-400 font-mono text-xs uppercase">Nenhum registro.</td></tr>}
+                  )) : <tr><td colSpan="7" className="p-8 text-center text-gray-400 font-mono text-xs uppercase">{abaAtiva === 'Reprovados' ? `Nenhum professor reprovado em ${anoAtivo}.` : 'Nenhum registro.'}</td></tr>}
               </tbody>
             </table>
           </div>
