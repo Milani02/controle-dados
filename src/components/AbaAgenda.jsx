@@ -181,8 +181,12 @@ export default function AbaAgenda() {
   const registrosFiltrados = registros.filter(r => {
     const matchBusca = r.professor.toLowerCase().includes(busca.toLowerCase()) || (r.tema && r.tema.toLowerCase().includes(busca.toLowerCase()));
     const matchData = filtroData === 'Todas' || r.data === filtroData;
-    const matchTipo = abaAtiva === 'Todas'
-      || (abaAtiva === 'Reprovados' ? STATUS_REPROVADO.includes(r.status) : r.tipo_evento === abaAtiva);
+    const reprovado = STATUS_REPROVADO.includes(r.status);
+    // Em 2027 os reprovados saem da grade e ficam apenas na aba Reprovados
+    const ocultarReprovado = anoAtivo === '2027' && reprovado;
+    const matchTipo = abaAtiva === 'Reprovados'
+      ? reprovado
+      : !ocultarReprovado && (abaAtiva === 'Todas' || r.tipo_evento === abaAtiva);
     const matchTema = filtroTema === 'Todos' || (r.tema && r.tema.trim().toUpperCase() === filtroTema);
     const matchAno = r.data && r.data.startsWith(anoAtivo);
     return matchBusca && matchData && matchTipo && matchTema && matchAno;
