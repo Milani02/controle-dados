@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../services/supabase';
-import { Search, X, Calendar, Trash2, AlertTriangle, Pencil, Tag, Plus, Download, MessageCircle } from 'lucide-react';
+import { Search, X, Calendar, Trash2, AlertTriangle, Pencil, Tag, Plus, Download, MessageCircle, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AbaAgenda() {
@@ -18,7 +18,7 @@ export default function AbaAgenda() {
   const [modalConfirmacao, setModalConfirmacao] = useState({ isOpen: false, idToDelete: null });
 
   const [novoRegistro, setNovoRegistro] = useState({
-    professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', contatado: false
+    professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', redes_sociais: '', contatado: false
   });
 
   useEffect(() => { fetchRegistros(); }, []);
@@ -38,6 +38,7 @@ export default function AbaAgenda() {
       tipo_evento: registro.tipo_evento, 
       observacoes: registro.observacoes || '',
       descricao: registro.descricao || '',
+      redes_sociais: registro.redes_sociais || '',
       contatado: registro.contatado || false
     });
     setIsModalOpen(true);
@@ -86,6 +87,7 @@ export default function AbaAgenda() {
               tipo_evento: registroAtual.tipo_evento,
               observacoes: registroAtual.observacoes,
               descricao: registroAtual.descricao,
+              redes_sociais: registroAtual.redes_sociais,
               status: 'Pendente', // Inicia como pendente no futuro
               user_id: user.id
             };
@@ -146,7 +148,7 @@ export default function AbaAgenda() {
         if (error) throw error;
       }
       fetchRegistros(); setIsModalOpen(false); setIsEditing(false); setIdEmEdicao(null);
-      setNovoRegistro({ professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', contatado: false });
+      setNovoRegistro({ professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', redes_sociais: '', contatado: false });
     } catch (error) {
       alert("Erro ao salvar: " + error.message);
     } finally { setLoadingForm(false); }
@@ -296,7 +298,7 @@ export default function AbaAgenda() {
               <button onClick={exportarParaWord} className="flex-1 md:flex-none bg-gray-200 dark:bg-white/5 hover:bg-gray-300 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300 px-4 md:px-6 py-3 rounded-xl flex justify-center items-center gap-2 font-black uppercase text-[10px] md:text-xs tracking-widest whitespace-nowrap transition">
                 <Download className="w-4 h-4" /> <span className="hidden sm:inline">Word</span>
               </button>
-              <button onClick={() => { setIsEditing(false); setNovoRegistro({ professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', contatado: false }); setIsModalOpen(true); }} className="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-500 text-black px-4 md:px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.2)] flex items-center justify-center gap-2 font-black uppercase text-[10px] md:text-xs tracking-widest whitespace-nowrap">
+              <button onClick={() => { setIsEditing(false); setNovoRegistro({ professor: '', tema: '', data: '', horario: '', tipo_evento: 'Palestra', observacoes: '', descricao: '', redes_sociais: '', contatado: false }); setIsModalOpen(true); }} className="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-500 text-black px-4 md:px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.2)] flex items-center justify-center gap-2 font-black uppercase text-[10px] md:text-xs tracking-widest whitespace-nowrap">
                 <Plus className="w-4 h-4" /> Agendar
               </button>
             </div>
@@ -338,10 +340,10 @@ export default function AbaAgenda() {
 
         <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl border border-gray-200 dark:border-white/5 overflow-hidden shadow-xl dark:shadow-2xl">
           <div className="overflow-x-auto w-full scrollbar-hide">
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/5 text-[10px] text-emerald-600 dark:text-emerald-500 uppercase tracking-[0.2em] font-black">
-                  <th className="p-4 md:p-5">Professor</th><th className="p-4 md:p-5">Tema</th><th className="p-4 md:p-5">Data/Hora</th><th className="p-4 md:p-5">Tipo</th><th className="p-4 md:p-5">Contato</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
+                  <th className="p-4 md:p-5">Professor</th><th className="p-4 md:p-5">Tema</th><th className="p-4 md:p-5">Rede Neural</th><th className="p-4 md:p-5">Data/Hora</th><th className="p-4 md:p-5">Tipo</th><th className="p-4 md:p-5">Contato</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
                 </tr>
               </thead>
               <tbody className="text-sm font-mono uppercase tracking-tighter">
@@ -349,6 +351,7 @@ export default function AbaAgenda() {
                     <motion.tr key={registro.id} className={`border-b transition-colors group ${getRowColor(registro.status)}`}>
                       <td className="p-4 md:p-5 font-bold text-gray-900 dark:text-white">{registro.professor}</td>
                       <td className="p-4 md:p-5 text-gray-700 dark:text-gray-300 text-xs">{registro.tema}</td>
+                      <td className="p-4 md:p-5 whitespace-nowrap">{registro.redes_sociais && <a href={registro.redes_sociais.startsWith('http') ? registro.redes_sociais : `https://${registro.redes_sociais}`} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline flex items-center gap-2 text-xs font-bold"><ExternalLink className="w-3 h-3" /> CONECTAR</a>}</td>
                       <td className="p-4 md:p-5 text-gray-700 dark:text-gray-300 whitespace-nowrap">{formatarDataBr(registro.data)} <span className="text-gray-500 dark:text-gray-400 ml-1">{registro.horario ? registro.horario.substring(0,5) : '00:00'}</span></td>
                       <td className="p-4 md:p-5 whitespace-nowrap"><span className="px-3 py-1 bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-white rounded-lg text-[9px] font-black border border-gray-200 dark:border-white/10">{registro.tipo_evento}</span></td>
                       <td className="p-4 md:p-5 whitespace-nowrap">
@@ -403,7 +406,7 @@ export default function AbaAgenda() {
                         <button onClick={() => abrirModalExclusao(registro.id)} className="text-gray-600 dark:text-gray-400 hover:text-red-500 p-2"><Trash2 className="w-4 h-4" /></button>
                       </td>
                     </motion.tr>
-                  )) : <tr><td colSpan="7" className="p-8 text-center text-gray-400 font-mono text-xs uppercase">{abaAtiva === 'Reprovados' ? `Nenhum professor reprovado em ${anoAtivo}.` : 'Nenhum registro.'}</td></tr>}
+                  )) : <tr><td colSpan="8" className="p-8 text-center text-gray-400 font-mono text-xs uppercase">{abaAtiva === 'Reprovados' ? `Nenhum professor reprovado em ${anoAtivo}.` : 'Nenhum registro.'}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -425,6 +428,10 @@ export default function AbaAgenda() {
                   <div>
                     <label className="block text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest mb-2">Professor / Profissional</label>
                     <input type="text" required className="w-full p-3 md:p-4 bg-gray-50 dark:bg-black/50 border border-gray-200 dark:border-white/10 rounded-xl text-gray-900 dark:text-white outline-none text-xs uppercase" value={novoRegistro.professor} onChange={(e) => setNovoRegistro({...novoRegistro, professor: e.target.value})} />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest mb-2">Link Social</label>
+                    <input type="url" className="w-full p-3 md:p-4 bg-gray-50 dark:bg-black/50 border border-gray-200 dark:border-white/10 rounded-xl text-gray-900 dark:text-white outline-none text-xs uppercase" value={novoRegistro.redes_sociais} onChange={(e) => setNovoRegistro({...novoRegistro, redes_sociais: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest mb-2">Tema da Sessão</label>
