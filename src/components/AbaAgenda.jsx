@@ -354,7 +354,7 @@ export default function AbaAgenda() {
             <table className="w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/5 text-[10px] text-emerald-600 dark:text-emerald-500 uppercase tracking-[0.2em] font-black">
-                  <th className="p-4 md:p-5">Professor</th><th className="p-4 md:p-5">Tema</th><th className="p-4 md:p-5">Rede Neural</th><th className="p-4 md:p-5">Data/Hora</th><th className="p-4 md:p-5">Tipo</th><th className="p-4 md:p-5">Contato</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
+                  <th className="p-4 md:p-5">Professor</th><th className="p-4 md:p-5">Tema</th><th className="p-4 md:p-5">Rede Social</th><th className="p-4 md:p-5">Data/Hora</th><th className="p-4 md:p-5">Tipo</th><th className="p-4 md:p-5">Contato</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
                 </tr>
               </thead>
               <tbody className="text-sm font-mono uppercase tracking-tighter">

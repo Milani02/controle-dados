@@ -145,7 +145,7 @@ export default function AbaInfluenciadores() {
             <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
                 <tr className="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/5 text-[10px] text-emerald-600 dark:text-emerald-500 uppercase tracking-[0.2em] font-black">
-                  <th className="p-4 md:p-5">Profissional</th><th className="p-4 md:p-5">Indicação</th><th className="p-4 md:p-5">Base / Cidade</th><th className="p-4 md:p-5">Métricas / Espec.</th><th className="p-4 md:p-5">Rede Neural</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
+                  <th className="p-4 md:p-5">Profissional</th><th className="p-4 md:p-5">Indicação</th><th className="p-4 md:p-5">Base / Cidade</th><th className="p-4 md:p-5">Métricas / Espec.</th><th className="p-4 md:p-5">Rede Social</th><th className="p-4 md:p-5">Status</th><th className="p-4 md:p-5 text-right">Comandos</th>
                 </tr>
               </thead>
               <tbody className="text-sm font-mono uppercase tracking-tighter">
