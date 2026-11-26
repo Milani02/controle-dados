@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AbaAgenda() {
   const [registros, setRegistros] = useState([]);
+  const [redesPorNome, setRedesPorNome] = useState({});
   const [busca, setBusca] = useState('');
   const [filtroData, setFiltroData] = useState('Todas');
   const [filtroTema, setFiltroTema] = useState('Todos');
@@ -26,7 +27,17 @@ export default function AbaAgenda() {
   const fetchRegistros = async () => {
     const { data, error } = await supabase.from('programacao_ciosp').select('*').order('data', { ascending: true }).order('horario', { ascending: true });
     if (!error && data) setRegistros(data);
+    // Puxa as redes sociais cadastradas em Formadores de Opinião para preencher automaticamente pelo nome
+    const { data: perfis } = await supabase.from('influenciadores').select('nome, redes_sociais');
+    if (perfis) {
+      const mapa = {};
+      perfis.forEach(p => { if (p.nome && p.redes_sociais) mapa[normalizarNome(p.nome)] = p.redes_sociais; });
+      setRedesPorNome(mapa);
+    }
   };
+
+  const normalizarNome = (nome) => nome.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().replace(/\s+/g, ' ').toUpperCase();
+  const getRedeSocial = (registro) => registro.redes_sociais || (registro.professor && redesPorNome[normalizarNome(registro.professor)]) || '';
 
   const abrirEdicao = (registro) => {
     setIsEditing(true); setIdEmEdicao(registro.id);
@@ -351,7 +362,7 @@ export default function AbaAgenda() {
                     <motion.tr key={registro.id} className={`border-b transition-colors group ${getRowColor(registro.status)}`}>
                       <td className="p-4 md:p-5 font-bold text-gray-900 dark:text-white">{registro.professor}</td>
                       <td className="p-4 md:p-5 text-gray-700 dark:text-gray-300 text-xs">{registro.tema}</td>
-                      <td className="p-4 md:p-5 whitespace-nowrap">{registro.redes_sociais && <a href={registro.redes_sociais.startsWith('http') ? registro.redes_sociais : `https://${registro.redes_sociais}`} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline flex items-center gap-2 text-xs font-bold"><ExternalLink className="w-3 h-3" /> CONECTAR</a>}</td>
+                      <td className="p-4 md:p-5 whitespace-nowrap">{getRedeSocial(registro) && <a href={getRedeSocial(registro).startsWith('http') ? getRedeSocial(registro) : `https://${getRedeSocial(registro)}`} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline flex items-center gap-2 text-xs font-bold"><ExternalLink className="w-3 h-3" /> CONECTAR</a>}</td>
                       <td className="p-4 md:p-5 text-gray-700 dark:text-gray-300 whitespace-nowrap">{formatarDataBr(registro.data)} <span className="text-gray-500 dark:text-gray-400 ml-1">{registro.horario ? registro.horario.substring(0,5) : '00:00'}</span></td>
                       <td className="p-4 md:p-5 whitespace-nowrap"><span className="px-3 py-1 bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-white rounded-lg text-[9px] font-black border border-gray-200 dark:border-white/10">{registro.tipo_evento}</span></td>
                       <td className="p-4 md:p-5 whitespace-nowrap">
